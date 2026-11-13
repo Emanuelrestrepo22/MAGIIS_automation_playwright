@@ -220,6 +220,23 @@ export class DriverSessionPBO {
 		return { loggedOutNow: true };
 	}
 
+	/**
+	 * Deja la app en el home con el control de disponibilidad listo, desde cualquier punto de arranque (también
+	 * tras relanzar la app): espera una pantalla reconocible, cruza `/pre-home`, inicia sesión si hace falta
+	 * (verificando identidad y que no haya viaje en curso) y espera el control habilitado.
+	 */
+	async reachHome(expected: DriverPreflightExpectation, options: { timeoutMs?: number } = {}): Promise<AvailabilitySnapshot> {
+		const timeoutMs = options.timeoutMs ?? 60_000;
+		await Waits.until(
+			async () => (await this.sessionState()).kind !== 'unknown',
+			this.wait('app con WebView y una pantalla reconocible', timeoutMs)
+		);
+		if ((await this.sessionState()).kind === 'pre-home') await this.dismissPreHome(timeoutMs);
+		await this.ensureLoggedIn(expected);
+		await this.dismissPreHome(timeoutMs);
+		return this.waitUntilAvailabilityIdle(timeoutMs);
+	}
+
 	/** Aviso/modal bloqueante visible (solo lectura). */
 	readAlert(): Promise<AlertState> {
 		return this.deps.alert.read();

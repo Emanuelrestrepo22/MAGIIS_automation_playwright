@@ -265,3 +265,16 @@ test('readAlert / acknowledgeAlert: lee el aviso y lo cierra', async () => {
 	assert.deepEqual(await pbo.readAlert(), { shown: false, text: '' });
 	assert.equal(await pbo.acknowledgeAlert(), false);
 });
+
+test('reachHome: desde pre-home cruza el overlay, verifica sesión y devuelve el control habilitado', async () => {
+	const { pbo, calls } = build({ url: 'http://localhost/pre-home' });
+	const snap = await pbo.reachHome(EXPECTED, { timeoutMs: 500 });
+	assert.deepEqual(calls, ['accept', 'preflight']);
+	assert.equal(snap.visible, true);
+	assert.equal(snap.disabled, false);
+});
+
+test('reachHome: sin pantalla reconocible vence con timeout explícito', async () => {
+	const { pbo } = build({ url: '' });
+	await assert.rejects(() => pbo.reachHome(EXPECTED, { timeoutMs: 60 }), /pantalla reconocible/);
+});
