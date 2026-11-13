@@ -198,6 +198,11 @@ export type PreflightOptions = {
 	/** Se ejecuta tras un login exitoso (ej: cerrar el overlay /pre-home) antes de re-verificar la identidad. */
 	afterLogin?: () => Promise<unknown>;
 	loginTimeoutMs?: number;
+	/**
+	 * Envío del formulario de login (true = quedó enviado). Si se omite se usa el `loginDriver` legado;
+	 * `DriverSessionPBO.forSession` inyecta `screens/driver/LoginScreen`.
+	 */
+	login?: (email: string, password: string) => Promise<boolean>;
 };
 
 /**
@@ -217,7 +222,8 @@ export async function assertDriverPreflight(
 		if (!email || !password) {
 			throw new Error('App deslogueada y faltan las credenciales del chofer (perfil o DRIVER_EMAIL_FR / DRIVER_PASSWORD_FR).');
 		}
-		if (!(await loginDriver(driver, email, password))) {
+		const submit = options.login ?? ((em: string, pw: string) => loginDriver(driver, em, pw));
+		if (!(await submit(email, password))) {
 			throw new Error('Pre-flight del Driver abortado: no se pudo completar el formulario de login.');
 		}
 		const deadline = Date.now() + (options.loginTimeoutMs ?? 40_000);

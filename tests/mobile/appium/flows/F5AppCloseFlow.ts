@@ -99,7 +99,7 @@ export class F5AppCloseFlow {
 	static forSession(session: MobileSession, i18n: I18n, evidence: Evidence, log?: (message: string) => void): F5AppCloseFlow {
 		const confirm = new TripConfirmScreen(session, i18n.locale, i18n);
 		return new F5AppCloseFlow({
-			session: DriverSessionPBO.forSession(session, log),
+			session: DriverSessionPBO.forSession(session, i18n, log),
 			offer: {
 				peekTravelId: async () => {
 					await confirm.waitUntilShown();
