@@ -28,7 +28,7 @@ async function run(): Promise<void> {
 		await session.start();
 		log('driver happy path: online → aceptar → iniciar → finalizar → resumen → cerrar…');
 		// Sin pre-flight de identidad (igual que antes): solo se asegura «Disponible».
-		await DriverSessionPBO.forSession(session, log).ensureOnline();
+		await DriverSessionPBO.forSession(session, I18n.forProfile('test-default'), log).ensureOnline();
 		const trip = TripLifecyclePBO.forSession(session, I18n.forProfile('test-default'), { log });
 		const { travelId } = await trip.acceptAssignedTrip();
 		await trip.startTrip();

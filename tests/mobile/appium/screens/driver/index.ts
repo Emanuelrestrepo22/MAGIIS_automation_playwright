@@ -4,3 +4,8 @@ export * from './TripInProgressScreen';
 export * from './TripResumeScreen';
 export * from './ConfirmModal';
 export * from './SignaturePadScreen';
+export * from './LoginScreen';
+export * from './PreHomeScreen';
+export * from './HomeScreen';
+export * from './SideMenuScreen';
+export * from './AlertModalScreen';

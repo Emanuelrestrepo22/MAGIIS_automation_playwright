@@ -1,6 +1,12 @@
 /**
  * DriverHomeScreen
  * Home screen for the Android Driver App.
+ *
+ * @deprecated parcial: login/pre-home/disponibilidad migraron a `screens/driver/{LoginScreen,PreHomeScreen,HomeScreen}`
+ * y se exponen vía `pbo/DriverSessionPBO` (login, dismissPreHome, toggle/setAvailability, ensureOnline, logout).
+ * Quedan acá, sin migrar, los verbos de oferta/viaje (waitForTripRequest, openTripRequest, tapViajeCalleButton,
+ * waitForReturnedHomeAfterTripClosed, waitForClosedCheckpoint) y tres métodos marcados @deprecated abajo,
+ * conservados solo para que los scripts existentes sigan compilando y corriendo.
  */
 
 import type { MobileActorConfig } from '../config/appiumRuntime';
@@ -327,6 +333,7 @@ export class DriverHomeScreen extends AppiumSessionBase {
 		}
 	}
 
+	/** @deprecated usar `DriverSessionPBO.readAvailability()` (screens/driver/HomeScreen, i18n por locale). */
 	async isDriverOnline(): Promise<boolean> {
 		try {
 			const snapshot = await this.collectWebSnapshot();
@@ -444,6 +451,7 @@ export class DriverHomeScreen extends AppiumSessionBase {
 	 *
 	 * Idempotente: si ya estamos en /navigator/home (o en apps viejas que van directo), retorna true.
 	 */
+	/** @deprecated usar `DriverSessionPBO.dismissPreHome()` (screens/driver/PreHomeScreen). */
 	async dismissPreHomeOverlayIfPresent(timeout = 25_000): Promise<boolean> {
 		const driver = this.getDriver();
 		const deadline = Date.now() + timeout;
@@ -503,6 +511,7 @@ export class DriverHomeScreen extends AppiumSessionBase {
 		return /\/navigator\//i.test(await urlNow());
 	}
 
+	/** @deprecated usar `DriverSessionPBO.ensureOnline()` / `setAvailability('available')`. */
 	async goOnline(): Promise<void> {
 		// Nuevo flujo: asegurar que salimos del overlay /pre-home antes de buscar #availability.
 		await this.dismissPreHomeOverlayIfPresent().catch(() => false);

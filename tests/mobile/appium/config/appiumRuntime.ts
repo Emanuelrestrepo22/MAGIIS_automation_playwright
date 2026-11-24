@@ -34,6 +34,9 @@
  *                                   si no, Appium rechaza la sesión.
  *   APPIUM_CHROMEDRIVER_EXECUTABLE — Ruta a un chromedriver local que coincide con el WebView
  *                                   (cuando la autodescarga no consigue la versión).
+ *   APPIUM_CHROMEDRIVER_DISABLE_BUILD_CHECK — true: `appium:chromedriverDisableBuildCheck` (default: false). Hace
+ *                                   falta cuando el WebView va por delante del chromedriver fijo (ej. WebView 157
+ *                                   con chromedriver 154).
  *   ANDROID_DRIVER_SYSTEM_PORT    — `appium:systemPort` del driver (cae a ANDROID_SYSTEM_PORT). Hace falta para
  *   ANDROID_PASSENGER_SYSTEM_PORT   correr dos dispositivos a la vez: cada uno necesita su propio puerto (ej: 8200
  *   ANDROID_SYSTEM_PORT             teléfono, 8201 emulador). Sin definir, Appium usa el suyo (8200).
@@ -98,6 +101,7 @@ export type MobileActorConfig = {
 	fullReset: boolean;
 	chromedriverAutodownload: boolean;
 	chromedriverExecutable: string | null;
+	chromedriverDisableBuildCheck: boolean;
 	/** `appium:systemPort` de la sesión UiAutomator2. null = lo elige Appium. */
 	systemPort: number | null;
 	/** `appium:language` (ej. 'es'). null = el idioma del dispositivo. */
@@ -222,6 +226,7 @@ function buildActorConfig(actor: MobileActor, appPathEnvVar: string, appPackageE
 		fullReset: readOptionalBooleanEnv('APPIUM_FULL_RESET', false),
 		chromedriverAutodownload: readOptionalBooleanEnv('APPIUM_CHROMEDRIVER_AUTODOWNLOAD', false),
 		chromedriverExecutable: readOptionalEnv('APPIUM_CHROMEDRIVER_EXECUTABLE'),
+		chromedriverDisableBuildCheck: readOptionalBooleanEnv('APPIUM_CHROMEDRIVER_DISABLE_BUILD_CHECK', false),
 		// Opcionales y sin default: si no están en el entorno las capabilities salen igual que antes, así que
 		// el flujo del teléfono (que no las declara) no cambia. Mismo criterio rol-primero que el udid.
 		systemPort:
@@ -272,17 +277,11 @@ export function buildAndroidCapabilities(config: MobileActorConfig): Record<stri
 		'appium:fullReset': config.fullReset,
 		...(config.chromedriverAutodownload ? { 'appium:chromedriverAutodownload': true } : {}),
 		...(config.chromedriverExecutable ? { 'appium:chromedriverExecutable': config.chromedriverExecutable } : {}),
-		...(config.udid ? { 'appium:udid': config.udid } : {}),
-		// Chromedriver fijo para el WebView (opcional). Cuando el WebView del dispositivo se
-		// actualiza por delante de los chromedrivers descargables (ej. Chrome 153 en el emulador
-		// con chromedriver 151), Appium no logra entrar al contexto WEBVIEW. Sin las variables,
+		// Chromedriver fijo para el WebView (opcional): cuando el WebView del dispositivo va por delante de
+		// los chromedrivers descargables, Appium no logra entrar al contexto WEBVIEW. Sin las variables,
 		// las capabilities quedan exactamente como antes.
-		...(process.env.APPIUM_CHROMEDRIVER_EXECUTABLE
-			? { 'appium:chromedriverExecutable': process.env.APPIUM_CHROMEDRIVER_EXECUTABLE }
-			: {}),
-		...(readOptionalBooleanEnv('APPIUM_CHROMEDRIVER_DISABLE_BUILD_CHECK', false)
-			? { 'appium:chromedriverDisableBuildCheck': true }
-			: {}),
+		...(config.chromedriverDisableBuildCheck ? { 'appium:chromedriverDisableBuildCheck': true } : {}),
+		...(config.udid ? { 'appium:udid': config.udid } : {}),
 		// Solo si están definidos: no se manda `appium:systemPort`/`language`/`locale` a quien no los configuró.
 		...(config.systemPort !== null ? { 'appium:systemPort': config.systemPort } : {}),
 		...(config.language ? { 'appium:language': config.language } : {}),

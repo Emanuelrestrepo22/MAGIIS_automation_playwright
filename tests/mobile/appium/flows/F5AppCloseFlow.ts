@@ -96,10 +96,22 @@ export class F5AppCloseFlow {
 		this.now = deps.now ?? Date.now;
 	}
 
-	static forSession(session: MobileSession, i18n: I18n, evidence: Evidence, log?: (message: string) => void): F5AppCloseFlow {
+	/**
+	 * `options.goOnline=false` arma una sesión de SOLO LECTURA: verifica login/identidad/sin viaje en curso y NO cambia
+	 * la disponibilidad (default `true`: login + «Disponible», como el runner W5b).
+	 */
+	static forSession(
+		session: MobileSession,
+		i18n: I18n,
+		evidence: Evidence,
+		log?: (message: string) => void,
+		options: { goOnline?: boolean } = {}
+	): F5AppCloseFlow {
 		const confirm = new TripConfirmScreen(session, i18n.locale, i18n);
+		const sessionPbo = DriverSessionPBO.forSession(session, i18n, log);
 		return new F5AppCloseFlow({
-			session: DriverSessionPBO.forSession(session, log),
+			session:
+				options.goOnline === false ? { startSession: expected => sessionPbo.ensureLoggedIn(expected) } : sessionPbo,
 			offer: {
 				peekTravelId: async () => {
 					await confirm.waitUntilShown();
