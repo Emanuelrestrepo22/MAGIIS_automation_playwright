@@ -24,6 +24,7 @@ const CONFIG: MobileActorConfig = {
 	fullReset: false,
 	chromedriverAutodownload: false,
 	chromedriverExecutable: null,
+	chromedriverDisableBuildCheck: false,
 	systemPort: null,
 	language: null,
 	locale: null,
